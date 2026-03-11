@@ -1,0 +1,43 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ui-dep
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: ui-dep
+  template:
+    metadata:
+      labels:
+        app: ui-dep
+    spec:
+      containers:
+      - name: ui-dep
+        image: pranjaldocker46/pranjalhub:04
+        env:
+          - name: MONGO_HOST
+            valueFrom:
+              configMapKeyRef:
+                name: mongo-config
+                key: MONGO_HOST
+          - name: MONGO_PORT
+            valueFrom:
+              configMapKeyRef:
+                name: mongo-config
+                key: MONGO_PORT                
+
+---
+
+kind: Service
+apiVersion: v1
+metadata:
+  name: ui-service
+spec:
+  ports:
+    - name: http
+      port: 8080
+      targetPort: 3000
+  selector:
+    app: ui-dep
+  type: LoadBalancer
